@@ -43,7 +43,7 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         submodules: true
 
@@ -52,7 +52,7 @@ jobs:
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
-      uses: github/codeql-action/init@v2
+      uses: github/codeql-action/init@v4
       with:
         languages: ${{ matrix.language }}
         # If you wish to specify custom queries, you can do so here or in a config file.
@@ -64,14 +64,14 @@ jobs:
         config-file: ./.github/codeql/codeql-config.yml
 
     - name: Setup nodejs
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v7
       with:
         node-version: '18'
         cache: 'yarn'
         cache-dependency-path: '**/yarn.lock'
 
     - name: Install go
-      uses: actions/setup-go@v4
+      uses: actions/setup-go@v7
       with:
         go-version: 1.23.x
 
@@ -85,7 +85,7 @@ jobs:
       run: cargo install --force cbindgen
 
     - name: Cache Rust Build Products
-      uses: actions/cache@v3
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cargo/
@@ -98,13 +98,13 @@ jobs:
 
     - name: Cache wabt build
       id: cache-wabt
-      uses: actions/cache@v3
+      uses: actions/cache@v6
       with:
         path: ~/wabt-prefix
         key: ${{ runner.os }}-wabt-codeql-${{ env.WABT_VERSION }}
 
     - name: Cache cbrotli
-      uses: actions/cache@v3
+      uses: actions/cache@v6
       id: cache-cbrotli
       with:
         path: |
@@ -121,7 +121,7 @@ jobs:
       run: ./scripts/build-brotli.sh -l
 
     - name: Cache Build Products
-      uses: actions/cache@v3
+      uses: actions/cache@v6
       with:
         path: |
           ~/go/pkg/mod
@@ -143,4 +143,4 @@ jobs:
     #   ./location_of_script_within_repo/buildscript.sh
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v2
+      uses: github/codeql-action/analyze@v4
