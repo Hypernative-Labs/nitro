@@ -1,60 +1,91 @@
-# golangci-lint configuration
+# golangci-lint configuration (v2 format, migrated with `golangci-lint migrate`)
+
+version: "2"
 
 run:
   timeout: 10m
-
-issues:
-  exclude-dirs:
-    - go-ethereum
-    - fastcache
-  exclude-rules:
-    - path: _test\.go
-      linters:
-        - staticcheck
 
 linters:
   enable:
     - asciicheck  # check for non-ascii characters
     - errorlint   # enure error wrapping is safely done
-    - gci         # keep imports sorted deterministically
     - gocritic    # check for certain simplifications
-    - gofmt       # ensure code is formatted
     - gosec       # check for security concerns
     - nilerr      # ensure errors aren't mishandled
-    - staticcheck # check for suspicious constructs
-    - unused      # check for unused constructs
+    # staticcheck and unused are enabled by default
 
-linters-settings:
-  errcheck:
-    # report when type assertions aren't checked for errors as in
-    #         a := b.(MyStruct)
-    #
-    check-type-assertions: true
+  settings:
+    errcheck:
+      # report when type assertions aren't checked for errors as in
+      #         a := b.(MyStruct)
+      #
+      check-type-assertions: true
 
-  gci:
-    sections:
-      - standard
-      - default
-      - prefix(github.com/ethereum/go-ethereum)
-      - prefix(github.com/offchainlabs)
+    gocritic:
+      disabled-tags:
+        - experimental
+        - opinionated
 
-  gocritic:
-    disabled-tags:
-      - experimental
-      - opinionated
+      disabled-checks:
+        - ifElseChain
+        - assignOp
+        - unlambda
+        - exitAfterDefer
 
-    disabled-checks:
-      - ifElseChain
-      - assignOp
-      - unlambda
-      - exitAfterDefer
+    gosec:
+      excludes:
+        - G404  # checks that random numbers are securely generated
 
-  gosec:
-    excludes:
-      - G404  # checks that random numbers are securely generated
+    govet:
+      enable-all: true
+      disable:
+        - shadow
+        - fieldalignment
 
-  govet:
-    enable-all: true
-    disable:
-      - shadow
-      - fieldalignment
+    staticcheck:
+      # v2 merged stylecheck (ST*) and quickfix (QF*) into staticcheck; keep the
+      # v1 behaviour (staticcheck + gosimple only, stylecheck was not enabled)
+      checks:
+        - all
+        - -ST*
+        - -QF*
+
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - staticcheck
+    paths:
+      - go-ethereum
+      - fastcache
+      - third_party$
+      - builtin$
+      - examples$
+
+formatters:
+  enable:
+    - gci         # keep imports sorted deterministically
+    - gofmt       # ensure code is formatted
+
+  settings:
+    gci:
+      sections:
+        - standard
+        - default
+        - prefix(github.com/ethereum/go-ethereum)
+        - prefix(github.com/offchainlabs)
+
+  exclusions:
+    generated: lax
+    paths:
+      - go-ethereum
+      - fastcache
+      - third_party$
+      - builtin$
+      - examples$
